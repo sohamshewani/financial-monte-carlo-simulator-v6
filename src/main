@@ -1,0 +1,31 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "src/simulation.h"
+#include "src/reporting.h"
+
+int main(int argc, char **argv) {
+	if (argc < 2) {
+		fprintf(stderr, "Usage: %s <config_file>", argv[0]);
+		exit(EXIT_FAILURE);
+	}
+
+	char *config_file = argv[1];
+	SimulationParams *params = read_simulation_params(config_file);
+	if (!params) {
+		fprintf(stderr, "Failed to read simulation parameters from %s", config_file);
+		exit(EXIT_FAILURE);
+	}
+
+	RunSimulationResult *result = run_simulation(params);
+	if (!result) {
+		fprintf(stderr, "Failed to run simulation");
+		exit(EXIT_FAILURE);
+	}
+
+	print_simulation_results(result);
+
+	free_simulation_params(params);
+	free_simulation_result(result);
+
+	return 0;
+}
